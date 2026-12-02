@@ -293,7 +293,7 @@ export function getMtrFallbackHost(hop?: MtrHop): string {
 /**
  * Formats optional numeric MTR values for markdown output.
  */
-function formatMtrValue(value: number | undefined): string {
+function formatMtrValue(value: number | null | undefined): string {
   return value != null ? String(value) : "—";
 }
 
