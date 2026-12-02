@@ -17,6 +17,7 @@ import {
   formatProbeListTitle,
   formatProbeSubtitle,
   getHttpStatusColor,
+  getResultFailureLabel,
   formatHttpResultAsMarkdown,
   formatHttpResultsAsMarkdownTable,
 } from "./utils/formatters";
@@ -68,7 +69,7 @@ function ProbeDetail({ probeResult, target }: { probeResult: ProbeResult; target
   const result = probeResult.result as HttpResult;
   const probe = probeResult.probe;
   const label = formatProbeLabel(probe);
-  const failed = result.status === "failed" || result.status === "offline";
+  const failureLabel = getResultFailureLabel(result);
   const inProgress = result.status === "in-progress";
 
   return (
@@ -79,8 +80,8 @@ function ProbeDetail({ probeResult, target }: { probeResult: ProbeResult; target
           <List.Item.Detail.Metadata.Label title="Location" text={label} icon={getProbeFlagIcon(probe)} />
           <List.Item.Detail.Metadata.Label title="Network" text={formatProbeSubtitle(probe)} />
           <List.Item.Detail.Metadata.Separator />
-          {failed ? (
-            <List.Item.Detail.Metadata.Label title="Status" text={{ value: "Failed", color: Color.Red }} />
+          {failureLabel !== undefined ? (
+            <List.Item.Detail.Metadata.Label title="Status" text={{ value: failureLabel, color: Color.Red }} />
           ) : inProgress ? (
             <List.Item.Detail.Metadata.Label title="Status" text={{ value: "Running", color: Color.Yellow }} />
           ) : (
@@ -227,6 +228,7 @@ function HttpCommand({
           requestTarget,
           finishedResults.map((r) => ({
             probe: r.probe,
+            failureLabel: getResultFailureLabel(r.result),
             statusCode: (r.result as HttpResult).statusCode,
             timings: (r.result as HttpResult).timings,
           })),
@@ -340,7 +342,7 @@ function HttpCommand({
         const result = probeResult.result as HttpResult;
         const label = formatProbeListTitle(probeResult.probe);
         const isFinished = result.status !== "in-progress";
-        const failed = result.status === "failed" || result.status === "offline";
+        const failureLabel = getResultFailureLabel(result);
 
         return (
           <List.Item
@@ -349,7 +351,7 @@ function HttpCommand({
             icon={getProbeFlagIcon(probeResult.probe)}
             title={label}
             accessories={
-              isFinished && !failed && result.statusCode != null
+              isFinished && failureLabel === undefined && result.statusCode != null
                 ? [
                     {
                       tag: { value: String(result.statusCode), color: getHttpStatusColor(result.statusCode) },
@@ -357,11 +359,11 @@ function HttpCommand({
                     },
                     ...(result.timings?.total != null ? [{ text: `${result.timings.total} ms` }] : []),
                   ]
-                : failed
+                : failureLabel !== undefined
                   ? [
                       {
                         icon: { source: Icon.XMarkCircle, tintColor: Color.Red },
-                        text: "Failed",
+                        text: failureLabel,
                         tooltip: getHttpFailureMessage(result),
                       },
                     ]
