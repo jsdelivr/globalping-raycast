@@ -286,11 +286,18 @@ function DnsCommand({
       ? formatDnsResultsAsMarkdownTable(
           requestTarget,
           requestQueryType,
-          finishedResults.map((r) => ({
-            probe: r.probe,
-            failureLabel: getDnsFailureLabel(r.result as DnsResult),
-            answers: (r.result as DnsResult).answers,
-          })),
+          finishedResults.map(({ probe, result }) => {
+            const dnsResult = result as DnsResult;
+
+            return {
+              probe,
+              failureLabel:
+                dnsResult.status === "finished" && dnsResult.statusCode === 0
+                  ? undefined
+                  : getDnsFailureLabel(dnsResult),
+              answers: dnsResult.answers,
+            };
+          }),
         )
       : "";
 

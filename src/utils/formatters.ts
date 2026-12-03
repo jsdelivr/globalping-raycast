@@ -158,21 +158,17 @@ export function formatResultsAsMarkdownTable(
 ): string {
   if (results.length === 0) return "";
 
-  const header = `## Ping results: ${escapeMarkdownTableCell(target)}\n\n| Location | Network | Avg | Min | Max | Loss |\n|---|---|---|---|---|---|`;
+  const header = `## Ping results: ${escapeMarkdownTableCell(target)}\n\n| Location | Network | Avg | Min | Max | Loss | Failure |\n|---|---|---|---|---|---|---|`;
   const rows = results
     .map((r) => {
       const location = escapeMarkdownTableCell(formatProbeLabel(r.probe));
       const network = escapeMarkdownTableCell(r.probe.network);
 
-      if (r.failureLabel !== undefined) {
-        return `| ${location} | ${network} | ${r.failureLabel} |`;
-      }
-
       const avg = r.avg != null ? `${r.avg} ms` : "—";
       const min = r.min != null ? `${r.min} ms` : "—";
       const max = r.max != null ? `${r.max} ms` : "—";
       const loss = r.loss != null ? `${r.loss}%` : "—";
-      return `| ${location} | ${network} | ${avg} | ${min} | ${max} | ${loss} |`;
+      return `| ${location} | ${network} | ${avg} | ${min} | ${max} | ${loss} | ${r.failureLabel ?? "—"} |`;
     })
     .join("\n");
 
@@ -242,15 +238,11 @@ export function formatHttpResultsAsMarkdownTable(
 ): string {
   if (results.length === 0) return "";
 
-  const header = `## HTTP results: ${escapeMarkdownTableCell(target)}\n\n| Location | Network | Status | Total | DNS | TLS | TCP | First Byte |\n|---|---|---|---|---|---|---|---|`;
+  const header = `## HTTP results: ${escapeMarkdownTableCell(target)}\n\n| Location | Network | Status | Total | DNS | TLS | TCP | First Byte | Failure |\n|---|---|---|---|---|---|---|---|---|`;
   const rows = results
     .map((r) => {
       const location = escapeMarkdownTableCell(formatProbeLabel(r.probe));
       const network = escapeMarkdownTableCell(r.probe.network);
-
-      if (r.failureLabel !== undefined) {
-        return `| ${location} | ${network} | ${r.failureLabel} |`;
-      }
 
       const status = r.statusCode ?? "—";
       const total = r.timings?.total != null ? `${r.timings.total}ms` : "—";
@@ -258,7 +250,7 @@ export function formatHttpResultsAsMarkdownTable(
       const tls = r.timings?.tls != null ? `${r.timings.tls}ms` : "—";
       const tcp = r.timings?.tcp != null ? `${r.timings.tcp}ms` : "—";
       const firstByte = r.timings?.firstByte != null ? `${r.timings.firstByte}ms` : "—";
-      return `| ${location} | ${network} | ${status} | ${total} | ${dns} | ${tls} | ${tcp} | ${firstByte} |`;
+      return `| ${location} | ${network} | ${status} | ${total} | ${dns} | ${tls} | ${tcp} | ${firstByte} | ${r.failureLabel ?? "—"} |`;
     })
     .join("\n");
 
